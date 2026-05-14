@@ -1,0 +1,19 @@
+# LaTeX build artifacts
+manual.toc
+*.aux
+*.log
+*.out
+*.toc
+*.fdb_latexmk
+*.fls
+*.idx
+*.bbl
+*.blg
+*.synctex.gz
+*.dpth
+*.md5
+*.auxlock
+*.ilg
+*.ind
+# Temporary files
+manual.txt

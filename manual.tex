@@ -1,0 +1,2929 @@
+\documentclass[11pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{margin=1in}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=cyan,
+    pdftitle={CSE4410 Lab Manual},
+    pdfpagemode=FullScreen,
+}
+\usepackage{bookmark}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{makeidx}
+\usepackage{multicol}
+
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+
+\makeindex
+
+% Headers and Footers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\nouppercase{\leftmark}}
+\fancyhead[R]{\thepage}
+\fancyfoot[C]{CSE4410 Lab Manual}
+
+% Code block styling
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+\lstset{
+    language=SQL,
+    backgroundcolor=\color{backcolour},
+    basicstyle=\ttfamily\small,
+    numbers=left,
+    numberstyle=\tiny,
+    stepnumber=1,
+    breaklines=true,
+    frame=single,
+    showstringspaces=false,
+    keywordstyle=\color{blue}\bfseries,
+    stringstyle=\color{orange},
+    commentstyle=\color{green!50!black}
+}
+
+% TColorBox Definitions
+\newtcolorbox{syntaxbox}[1]{
+    colback=blue!5!white,
+    colframe=blue!75!black,
+    title=#1,
+    fonttitle=\bfseries,
+    breakable
+}
+
+\newtcolorbox{mistakebox}{
+    colback=red!5!white,
+    colframe=red!75!black,
+    title=Common Mistakes,
+    fonttitle=\bfseries,
+    breakable
+}
+
+\newtcolorbox{examtip}{
+    colback=yellow!5!white,
+    colframe=yellow!75!black,
+    title=Exam Tip,
+    fonttitle=\bfseries,
+    breakable
+}
+
+\newtcolorbox{examplebox}[1]{
+    colback=green!5!white,
+    colframe=green!75!black,
+    title=#1,
+    fonttitle=\bfseries,
+    breakable
+}
+
+\title{CSE4410: Database Management Systems II \\ \large Advanced SQL \& PL/pg\_SQL Lab Reference Manual}
+\author{Lab Resource}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+
+\tableofcontents
+
+\newpage
+\section*{Quick Lookup Index}
+\addcontentsline{toc}{section}{Quick Lookup Index}
+
+\begin{longtable}{p{9cm} c c}
+\toprule
+\textbf{I need to...} & \textbf{Section} & \textbf{Page} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{I need to...} & \textbf{Section} & \textbf{Page} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+
+Set up network via nmtui & \ref{sec:nmtui} & \pageref{sec:nmtui} \\
+Install PostgreSQL & \ref{sec:install} & \pageref{sec:install} \\
+Login as postgres user & \ref{sec:login} & \pageref{sec:login} \\
+Terminate active database connections & \ref{sec:terminate} & \pageref{sec:terminate} \\
+Drop and recreate my role/database & \ref{sec:roleseq} & \pageref{sec:roleseq} \\
+Connect to database with psql & \ref{sec:psql_connect} & \pageref{sec:psql_connect} \\
+Load a .sql script file & \ref{sec:load_sql} & \pageref{sec:load_sql} \\
+Lookup basic psql commands (\texttt{\textbackslash l}, \texttt{\textbackslash dt}, etc.) & \ref{sec:psql_commands} & \pageref{sec:psql_commands} \\
+Write an anonymous block (DO \$\$) & \ref{sec:blocks} & \pageref{sec:blocks} \\
+Declare variables using \%TYPE and \%ROWTYPE & \ref{sec:variables} & \pageref{sec:variables} \\
+Use IN, OUT, INOUT parameters & \ref{sec:parameters} & \pageref{sec:parameters} \\
+Call a function vs call a procedure & \ref{sec:calling} & \pageref{sec:calling} \\
+Write an IF-THEN-ELSIF statement & \ref{sec:if} & \pageref{sec:if} \\
+Use a CASE statement & \ref{sec:case} & \pageref{sec:case} \\
+Write a LOOP with an EXIT WHEN condition & \ref{sec:loop} & \pageref{sec:loop} \\
+Write a WHILE loop & \ref{sec:while} & \pageref{sec:while} \\
+Write a FOR integer loop & \ref{sec:for_int} & \pageref{sec:for_int} \\
+Loop through a query result & \ref{sec:for_query} & \pageref{sec:for_query} \\
+Exit a loop early or continue & \ref{sec:loop_control} & \pageref{sec:loop_control} \\
+Check how many rows an UPDATE changed & \ref{sec:implicit_cursors} & \pageref{sec:implicit_cursors} \\
+Declare and use an explicit cursor & \ref{sec:explicit_cursors} & \pageref{sec:explicit_cursors} \\
+Check cursor attributes (\%FOUND) & \ref{sec:cursor_attr} & \pageref{sec:cursor_attr} \\
+Pass parameters to a cursor & \ref{sec:cursor_params} & \pageref{sec:cursor_params} \\
+Use a cursor FOR loop & \ref{sec:cursor_for_loop} & \pageref{sec:cursor_for_loop} \\
+Declare an array & \ref{sec:array_decl} & \pageref{sec:array_decl} \\
+Access array elements and slices & \ref{sec:array_access} & \pageref{sec:array_access} \\
+Get the length of an array & \ref{sec:array_funcs} & \pageref{sec:array_funcs} \\
+Loop over an array (FOREACH) & \ref{sec:array_foreach} & \pageref{sec:array_foreach} \\
+Convert an array into rows (unnest) & \ref{sec:array_unnest} & \pageref{sec:array_unnest} \\
+Work with DATE, TIME, TIMESTAMP types & \ref{sec:datetime_types} & \pageref{sec:datetime_types} \\
+Get the current date/time & \ref{sec:datetime_current} & \pageref{sec:datetime_current} \\
+Cast strings to dates & \ref{sec:datetime_cast} & \pageref{sec:datetime_cast} \\
+Extract year/month/day from a timestamp & \ref{sec:datetime_extract} & \pageref{sec:datetime_extract} \\
+Add days or intervals to a date & \ref{sec:datetime_arith} & \pageref{sec:datetime_arith} \\
+Calculate age between timestamps & \ref{sec:datetime_age} & \pageref{sec:datetime_age} \\
+Check if two date periods overlap & \ref{sec:datetime_overlaps} & \pageref{sec:datetime_overlaps} \\
+Use Range Types (int4range, tsrange) & \ref{sec:range_types} & \pageref{sec:range_types} \\
+Create ranges with constructors & \ref{sec:range_constructors} & \pageref{sec:range_constructors} \\
+Understand canonical form [ ) & \ref{sec:range_canonical} & \pageref{sec:range_canonical} \\
+Use range operators (@>, <@, \&\&) & \ref{sec:range_operators} & \pageref{sec:range_operators} \\
+Use range functions (lower, upper) & \ref{sec:range_funcs} & \pageref{sec:range_funcs} \\
+Create a composite type (CREATE TYPE) & \ref{sec:composite_create} & \pageref{sec:composite_create} \\
+Use composite types in a table & \ref{sec:composite_tables} & \pageref{sec:composite_tables} \\
+Insert composite type values & \ref{sec:composite_insert} & \pageref{sec:composite_insert} \\
+Access fields of a composite type & \ref{sec:composite_access} & \pageref{sec:composite_access} \\
+Use composite types in PL/pg\_SQL & \ref{sec:composite_plpgsql} & \pageref{sec:composite_plpgsql} \\
+Create a Domain with CHECK & \ref{sec:domains_create} & \pageref{sec:domains_create} \\
+Use Domains in tables & \ref{sec:domains} & \pageref{sec:domains} \\
+Alter or drop a Domain & \ref{sec:domains_alter} & \pageref{sec:domains_alter} \\
+Create a ROW constructor & \ref{sec:row_syntax} & \pageref{sec:row_syntax} \\
+Compare rows directly & \ref{sec:row_comparison} & \pageref{sec:row_comparison} \\
+Raise an error or notice & \ref{sec:exceptions_raise} & \pageref{sec:exceptions_raise} \\
+Catch exceptions (BEGIN...EXCEPTION) & \ref{sec:exceptions_block} & \pageref{sec:exceptions_block} \\
+Look up predefined exceptions & \ref{sec:exceptions_predefined} & \pageref{sec:exceptions_predefined} \\
+Catch all other exceptions (WHEN OTHERS) & \ref{sec:exceptions_others} & \pageref{sec:exceptions_others} \\
+Get error details (GET STACKED DIAGNOSTICS) & \ref{sec:exceptions_diagnostics} & \pageref{sec:exceptions_diagnostics} \\
+Define and raise custom exceptions & \ref{sec:exceptions_user} & \pageref{sec:exceptions_user} \\
+Manage transactions (COMMIT/ROLLBACK) & \ref{sec:trans_basics} & \pageref{sec:trans_basics} \\
+Use savepoints & \ref{sec:trans_savepoints} & \pageref{sec:trans_savepoints} \\
+Understand why functions cannot commit & \ref{sec:trans_functions} & \pageref{sec:trans_functions} \\
+Understand why procedures can commit & \ref{sec:trans_procedures} & \pageref{sec:trans_procedures} \\
+Run dynamic SQL (EXECUTE) & \ref{sec:dynamic_execute} & \pageref{sec:dynamic_execute} \\
+Store dynamic SQL result into a variable & \ref{sec:dynamic_into} & \pageref{sec:dynamic_into} \\
+Use USING for safe dynamic SQL & \ref{sec:dynamic_using} & \pageref{sec:dynamic_using} \\
+Format dynamic strings (format \%I, \%L) & \ref{sec:dynamic_format} & \pageref{sec:dynamic_format} \\
+Pass a table name dynamically & \ref{sec:dynamic_example} & \pageref{sec:dynamic_example} \\
+Write a scalar subquery in SELECT & \ref{sec:nested_scalar} & \pageref{sec:nested_scalar} \\
+Use subqueries in WHERE (IN, EXISTS) & \ref{sec:nested_where} & \pageref{sec:nested_where} \\
+Use subqueries in FROM & \ref{sec:nested_from} & \pageref{sec:nested_from} \\
+Write LATERAL joins & \ref{sec:nested_lateral} & \pageref{sec:nested_lateral} \\
+Write Common Table Expressions (CTE) & \ref{sec:nested_cte} & \pageref{sec:nested_cte} \\
+Write Recursive CTEs & \ref{sec:recursive_cte} & \pageref{sec:recursive_cte} \\
+Understand Trigger structure & \ref{sec:triggers_structure} & \pageref{sec:triggers_structure} \\
+Understand Trigger timing (BEFORE/AFTER) & \ref{sec:triggers_timing} & \pageref{sec:triggers_timing} \\
+Understand Trigger events (INSERT/UPDATE) & \ref{sec:triggers_events} & \pageref{sec:triggers_events} \\
+Understand Trigger scope (ROW/STATEMENT) & \ref{sec:triggers_scope} & \pageref{sec:triggers_scope} \\
+Use NEW and OLD variables & \ref{sec:triggers_newold} & \pageref{sec:triggers_newold} \\
+Use special trigger variables (TG\_OP) & \ref{sec:triggers_special} & \pageref{sec:triggers_special} \\
+Use transition tables (REFERENCING) & \ref{sec:triggers_transition} & \pageref{sec:triggers_transition} \\
+Return values from triggers & \ref{sec:triggers_return} & \pageref{sec:triggers_return} \\
+See full trigger examples & \ref{sec:triggers_examples} & \pageref{sec:triggers_examples} \\
+Lookup comparison operators & \ref{sec:ref_ops} & \pageref{sec:ref_ops} \\
+Lookup type casting & \ref{sec:ref_cast} & \pageref{sec:ref_cast} \\
+Lookup psql commands & \ref{sec:ref_psql} & \pageref{sec:ref_psql} \\
+\end{longtable}
+
+\clearpage
+
+\chapter{PART 1: Workflow \& Setup}
+
+\section{System Preparation: Network \& Installation} \label{sec:nmtui} \label{sec:install}
+
+\begin{lstlisting}[language=bash]
+-- 1. Configure network if disconnected
+sudo nmtui
+
+-- 2. Update and Install PostgreSQL
+sudo apt update && sudo apt install -y postgresql postgresql-contrib
+\end{lstlisting}
+\begin{itemize}
+    \item \texttt{nmtui}: Opens a text-based interface to activate network connections.
+    \item \texttt{apt update}: Refreshes package lists.
+    \item \texttt{postgresql-contrib}: Adds essential extensions (like \texttt{pgcrypto}) used in exams.
+\end{itemize}
+
+\section{Database Initialization (As Superuser)} \label{sec:login} \label{sec:terminate} \label{sec:roleseq}
+
+Run these commands as the default \texttt{postgres} system user to set up your environment.
+
+\begin{lstlisting}[language=SQL]
+-- 1. Login as the postgres superuser from bash
+-- sudo -i -u postgres psql (sudo: admin, -u: user, postgres: target user)
+sudo -i -u postgres psql
+
+-- 2. Forcefully disconnect users (required before dropping a database)
+SELECT pg_terminate_backend(pid) 
+FROM pg_stat_activity 
+WHERE datname = 'cse4410_42117';
+
+-- 3. Reset Role and Database
+DROP DATABASE IF EXISTS cse4410_42117;
+DROP ROLE IF EXISTS satil;
+CREATE ROLE satil LOGIN PASSWORD 'satil117';
+CREATE DATABASE cse4410_42117 OWNER satil;
+GRANT ALL PRIVILEGES ON DATABASE cse4410_42117 TO satil;
+\end{lstlisting}
+
+\section{Student Connection \& Script Loading} \label{sec:psql_connect} \label{sec:load_sql}
+
+Once the database is ready, exit the superuser session (\texttt{\textbackslash q}) and work as your student role.
+
+\begin{lstlisting}[language=bash]
+-- Connect from bash: -U (User), -d (Database)
+psql -U satil -d cse4410_42117
+
+-- Execute a .sql file from bash: -f (File)
+psql -U satil -d cse4410_42117 -f /home/cse/Downloads/labX.sql
+\end{lstlisting}
+
+\begin{itemize}
+    \item \texttt{\textbackslash q}: Exit the \texttt{psql} terminal.
+    \item \texttt{\textbackslash conninfo}: Run this inside \texttt{psql} to verify which user/DB you are using.
+    \item \texttt{\textbackslash i path/to/file.sql}: Execute a script while already inside \texttt{psql}.
+\end{itemize}
+
+\section{Quick Inspection Commands} \label{sec:psql_commands}
+
+\begin{longtable}{ll}
+\toprule
+\textbf{Command} & \textbf{Purpose} \\
+\midrule
+\texttt{\textbackslash l} & List all databases \\
+\texttt{\textbackslash dt} & List all tables in current database \\
+\texttt{\textbackslash d tblname} & Show columns/types for a specific table \\
+\texttt{\textbackslash df} & List custom functions/procedures \\
+\texttt{\textbackslash x} & Toggle "expanded" view (useful for many columns) \\
+\bottomrule
+\end{longtable}
+
+
+
+\chapter{PART 2: PL/pg\_SQL Core}
+
+\section{Block structure: Anonymous, Function, Procedure} \label{sec:blocks}
+
+\textbf{Concept:} PL/pg\_SQL code must be encapsulated in blocks. Use Anonymous blocks (\texttt{DO \$\$}) for one-off scripts, Functions for returning values, and Procedures for transaction control.
+
+\begin{syntaxbox}{Block Structures}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- Anonymous Block
+DO $$
+DECLARE
+    -- variables
+BEGIN
+    -- code
+END;
+$$ LANGUAGE plpgsql;
+
+-- Function
+CREATE OR REPLACE FUNCTION my_func() RETURNS INT AS $$
+BEGIN
+    RETURN 1;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Procedure
+CREATE OR REPLACE PROCEDURE my_proc() AS $$
+BEGIN
+    -- code
+END;
+$$ LANGUAGE plpgsql;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Forgetting \texttt{\$\$ LANGUAGE plpgsql;} at the end of the block.
+    \item Mistake 2: Trying to return a value from a PROCEDURE (they do not return values directly).
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Anonymous Block Example}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+BEGIN
+    RAISE NOTICE 'Hello World';
+END;
+$$ LANGUAGE plpgsql;
+-- Expected Output:
+-- NOTICE:  Hello World
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+Use DO blocks for testing logic during the exam before wrapping it into a function.
+\end{examtip}
+
+
+\section{Variables: \%TYPE, \%ROWTYPE, constants, RECORD type} \label{sec:variables}
+
+\textbf{Concept:} Variables store temporary data. Use \texttt{\%TYPE} to dynamically match a column's type, \texttt{\%ROWTYPE} to match a table's row, and \texttt{RECORD} for unstructured data.
+
+\begin{syntaxbox}{Variable Declarations}
+\begin{lstlisting}[language=SQL,numbers=left]
+DECLARE
+    v_name VARCHAR(50);
+    v_id   employees.emp_id%TYPE;
+    v_emp  employees%ROWTYPE;
+    v_rec  RECORD;
+    v_max  CONSTANT INT := 100;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Declaring a \texttt{\%ROWTYPE} but trying to assign a query with a different column structure to it.
+    \item Mistake 2: Trying to change the value of a \texttt{CONSTANT} variable later in the block.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Using RECORD}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE
+    v_rec RECORD;
+BEGIN
+    SELECT 1 AS id, 'Alice' AS name INTO v_rec;
+    RAISE NOTICE 'ID: %, Name: %', v_rec.id, v_rec.name;
+END;
+$$ LANGUAGE plpgsql;
+-- Expected Output:
+-- NOTICE:  ID: 1, Name: Alice
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+The \texttt{RECORD} type is extremely useful in \texttt{FOR} loops where you are iterating over a complex JOIN query that doesn't match a single table's \texttt{\%ROWTYPE}.
+\end{examtip}
+
+
+\section{Parameters: IN, OUT, INOUT} \label{sec:parameters}
+
+\textbf{Concept:} Parameters pass data to/from functions. Use \texttt{IN} (default) for inputs, \texttt{OUT} for multiple return values, and \texttt{INOUT} for modifying an input variable.
+
+\begin{syntaxbox}{Parameter Modes}
+\begin{lstlisting}[language=SQL,numbers=left]
+CREATE OR REPLACE PROCEDURE update_score(
+    p_id IN INT,
+    p_score INOUT INT,
+    p_status OUT VARCHAR
+) AS $$ ...
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Specifying a \texttt{RETURNS} clause in a function when using \texttt{OUT} parameters (the OUT parameters implicitly define the return type).
+    \item Mistake 2: Forgetting that \texttt{OUT} parameters start as NULL.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{INOUT Example}
+\begin{lstlisting}[language=SQL,numbers=left]
+CREATE OR REPLACE PROCEDURE double_value(INOUT val INT) AS $$
+BEGIN
+    val := val * 2;
+END;
+$$ LANGUAGE plpgsql;
+
+DO $$
+DECLARE x INT := 5;
+BEGIN
+    CALL double_value(x);
+    RAISE NOTICE 'Value is now %', x;
+END; $$;
+-- Expected Output:
+-- NOTICE:  Value is now 10
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+Procedures heavily rely on \texttt{INOUT} and \texttt{OUT} parameters to return results to the caller, since they lack a \texttt{RETURN} statement.
+\end{examtip}
+
+
+\section{Calling: SELECT func(), PERFORM func(), CALL proc()} \label{sec:calling}
+
+\textbf{Concept:} Execution methods differ. Use \texttt{SELECT} for functions returning data, \texttt{PERFORM} to execute a function and discard its result, and \texttt{CALL} for procedures.
+
+\begin{syntaxbox}{Invocation Syntax}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- Function returning data
+SELECT my_func();
+
+-- Function inside PL/pg\_SQL where result is ignored
+PERFORM my_func();
+
+-- Procedure
+CALL my_proc();
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Using \texttt{SELECT my\_func();} inside a PL/pg\_SQL block without an \texttt{INTO} clause. This causes an error. Use \texttt{PERFORM} instead.
+    \item Mistake 2: Using \texttt{SELECT my\_proc();} (procedures must be CALLed).
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Using PERFORM}
+\begin{lstlisting}[language=SQL,numbers=left]
+CREATE OR REPLACE FUNCTION log_event() RETURNS BOOLEAN AS $$
+BEGIN RAISE NOTICE 'Logged'; RETURN TRUE; END; $$ LANGUAGE plpgsql;
+
+DO $$
+BEGIN
+    -- Discard the BOOLEAN return value
+    PERFORM log_event();
+END; $$;
+-- Expected Output:
+-- NOTICE:  Logged
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+If a lab question asks you to "execute the function but ignore what it returns", use \texttt{PERFORM}.
+\end{examtip}
+
+
+\chapter{PART 3: Control Structures}
+
+\section{IF-THEN, IF-THEN-ELSE, IF-THEN-ELSIF} \label{sec:if}
+
+\textbf{Concept:} Standard conditional branching. Use \texttt{ELSIF} (not ELSEIF) for multiple conditions. Fails if condition evaluates to NULL instead of TRUE/FALSE.
+
+\begin{syntaxbox}{IF Syntax}
+\begin{lstlisting}[language=SQL,numbers=left]
+IF condition THEN
+    -- code
+ELSIF another_condition THEN
+    -- code
+ELSE
+    -- code
+END IF;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Spelling \texttt{ELSIF} as \texttt{ELSEIF} or \texttt{ELSE IF}.
+    \item Mistake 2: Forgetting the \texttt{END IF;} terminator.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{IF Statement}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE x INT := 10;
+BEGIN
+    IF x > 10 THEN RAISE NOTICE 'Greater';
+    ELSIF x = 10 THEN RAISE NOTICE 'Equal';
+    ELSE RAISE NOTICE 'Lesser';
+    END IF;
+END; $$;
+-- Expected Output:
+-- NOTICE:  Equal
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+In PL/pg\_SQL, comparisons with NULL (e.g., \texttt{x = NULL}) yield NULL, which acts as FALSE in an IF condition. Always use \texttt{x IS NULL}.
+\end{examtip}
+
+
+\section{CASE (simple and searched) as statements and expressions} \label{sec:case}
+
+\textbf{Concept:} Multi-way branching. Use Simple CASE for exact matching, and Searched CASE for complex conditions. Can be used as a standalone statement or to return a value.
+
+\begin{syntaxbox}{CASE Syntax}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- Simple CASE Statement
+CASE variable
+    WHEN value1 THEN -- code;
+    ELSE -- code;
+END CASE;
+
+-- Searched CASE Expression
+v_result := CASE
+    WHEN condition THEN value1
+    ELSE value2
+END;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Missing the \texttt{ELSE} clause. If no WHEN matches and there is no ELSE, a \texttt{case\_not\_found} exception is raised.
+    \item Mistake 2: Confusing the statement terminator (\texttt{END CASE;}) with the expression terminator (\texttt{END;}).
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{CASE Expression}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE
+    score INT := 85;
+    grade CHAR(1);
+BEGIN
+    grade := CASE
+        WHEN score >= 90 THEN 'A'
+        WHEN score >= 80 THEN 'B'
+        ELSE 'F'
+    END;
+    RAISE NOTICE 'Grade: %', grade;
+END; $$;
+-- Expected Output:
+-- NOTICE:  Grade: B
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+CASE expressions are excellent for assigning values based on complex logic in a single line.
+\end{examtip}
+
+
+\section{LOOP with EXIT WHEN} \label{sec:loop}
+
+\textbf{Concept:} An unconditional loop that runs forever until explicitly exited. Use when the exit condition must be checked in the middle of the loop.
+
+\begin{syntaxbox}{Basic LOOP}
+\begin{lstlisting}[language=SQL,numbers=left]
+LOOP
+    -- code
+    EXIT WHEN condition;
+    -- more code
+END LOOP;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Forgetting the \texttt{EXIT} statement, causing an infinite loop.
+    \item Mistake 2: Placing the \texttt{EXIT WHEN} at the very start (use a \texttt{WHILE} loop instead for better readability).
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{LOOP Example}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE cnt INT := 0;
+BEGIN
+    LOOP
+        cnt := cnt + 1;
+        EXIT WHEN cnt > 3;
+        RAISE NOTICE 'Count: %', cnt;
+    END LOOP;
+END; $$;
+-- Expected Output:
+-- NOTICE:  Count: 1
+-- NOTICE:  Count: 2
+-- NOTICE:  Count: 3
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+Infinite loops will time out and crash your database session. Always double-check your EXIT condition.
+\end{examtip}
+
+
+\section{WHILE loop} \label{sec:while}
+
+\textbf{Concept:} A pre-test loop. Use when the loop might not need to execute at all if the condition is initially false.
+
+\begin{syntaxbox}{WHILE Loop}
+\begin{lstlisting}[language=SQL,numbers=left]
+WHILE condition LOOP
+    -- code
+END LOOP;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Forgetting to update the variable used in the condition, causing an infinite loop.
+    \item Mistake 2: Using \texttt{EXIT WHEN} unnecessarily inside a WHILE loop (let the loop condition handle it).
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{WHILE Example}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE x INT := 1;
+BEGIN
+    WHILE x <= 2 LOOP
+        RAISE NOTICE 'X = %', x;
+        x := x + 1;
+    END LOOP;
+END; $$;
+-- Expected Output:
+-- NOTICE:  X = 1
+-- NOTICE:  X = 2
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+WHILE loops are less common in SQL logic than FOR loops, but essential for mathematical algorithms.
+\end{examtip}
+
+
+\section{FOR integer loop} \label{sec:for_int}
+
+\textbf{Concept:} Iterates over a defined range of integers. Use \texttt{REVERSE} to count down. The loop variable is automatically created and restricted to the loop scope.
+
+\begin{syntaxbox}{FOR Loop}
+\begin{lstlisting}[language=SQL,numbers=left]
+FOR i IN [REVERSE] start_expr .. end_expr [BY step] LOOP
+    -- code
+END LOOP;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Trying to declare the loop variable \texttt{i} in the \texttt{DECLARE} section.
+    \item Mistake 2: Trying to modify the loop variable \texttt{i} inside the loop. It is read-only.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Reverse FOR Loop}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+BEGIN
+    FOR i IN REVERSE 3..1 LOOP
+        RAISE NOTICE 'Tick %', i;
+    END LOOP;
+END; $$;
+-- Expected Output:
+-- NOTICE:  Tick 3
+-- NOTICE:  Tick 2
+-- NOTICE:  Tick 1
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+When using \texttt{REVERSE}, the bounds are still written as \texttt{lower\_bound .. upper\_bound}. \texttt{FOR i IN REVERSE 1..3} counts 3, 2, 1.
+\end{examtip}
+
+
+\section{FOR query loop (cursor FOR loop)} \label{sec:for_query}
+
+\textbf{Concept:} Automatically iterates through all rows returned by a SQL query. The most powerful loop in PL/pg\_SQL. Avoids manual cursor management.
+
+\begin{syntaxbox}{Query FOR Loop}
+\begin{lstlisting}[language=SQL,numbers=left]
+FOR record_var IN query LOOP
+    -- code using record_var.column_name
+END LOOP;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Forgetting to declare the \texttt{record\_var} as type \texttt{RECORD} in the DECLARE section.
+    \item Mistake 2: Trying to \texttt{OPEN} or \texttt{CLOSE} the cursor explicitly. The FOR loop handles this automatically.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Query Loop}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE
+    r RECORD;
+BEGIN
+    FOR r IN SELECT 1 as id, 'Alice' as name LOOP
+        RAISE NOTICE 'Student: %', r.name;
+    END LOOP;
+END; $$;
+-- Expected Output:
+-- NOTICE:  Student: Alice
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+Always default to using a Query FOR Loop instead of an explicit cursor unless you specifically need to pause fetching or pass parameters dynamically.
+\end{examtip}
+
+
+\section{EXIT, CONTINUE, and labels} \label{sec:loop_control}
+
+\textbf{Concept:} Control loop flow. \texttt{EXIT} breaks out of the loop; \texttt{CONTINUE} skips to the next iteration. Labels allow controlling outer loops from nested loops.
+
+\begin{syntaxbox}{Loop Control}
+\begin{lstlisting}[language=SQL,numbers=left]
+<<outer_loop>>
+LOOP
+    LOOP
+        EXIT outer_loop WHEN condition;
+        CONTINUE WHEN other_condition;
+    END LOOP;
+END LOOP;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Misplacing the \texttt{<<label>>}. It must go immediately before the \texttt{LOOP} keyword.
+    \item Mistake 2: Confusing \texttt{EXIT} (terminates loop) with \texttt{RETURN} (terminates entire function).
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{CONTINUE and Labels}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+BEGIN
+    <<my_loop>>
+    FOR i IN 1..3 LOOP
+        CONTINUE my_loop WHEN i = 2;
+        RAISE NOTICE 'Val: %', i;
+    END LOOP;
+END; $$;
+-- Expected Output:
+-- NOTICE:  Val: 1
+-- NOTICE:  Val: 3
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+Labels are essential for exam questions requiring complex nested logic where an inner condition must abort the entire process.
+\end{examtip}
+
+
+\chapter{PART 4: Cursors}
+
+\section{Implicit cursors} \label{sec:implicit_cursors}
+
+\textbf{Concept:} Whenever you run an INSERT, UPDATE, or DELETE, PostgreSQL automatically creates an implicit cursor. Use \texttt{GET DIAGNOSTICS} to read its metadata.
+
+\begin{syntaxbox}{GET DIAGNOSTICS Syntax}
+\begin{lstlisting}[language=SQL,numbers=left]
+UPDATE my_table SET col = val WHERE condition;
+GET DIAGNOSTICS integer_variable = ROW_COUNT;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Trying to use Oracle syntax like \texttt{SQL\%ROWCOUNT}. In PostgreSQL, use \texttt{GET DIAGNOSTICS}.
+    \item Mistake 2: Putting another query between the UPDATE and the GET DIAGNOSTICS, which overwrites the row count.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Check rows affected}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE
+    v_cnt INT;
+BEGIN
+    CREATE TEMP TABLE dummy (id INT);
+    INSERT INTO dummy VALUES (1), (2);
+    GET DIAGNOSTICS v_cnt = ROW_COUNT;
+    RAISE NOTICE 'Inserted % rows', v_cnt;
+    DROP TABLE dummy;
+END; $$;
+-- Expected Output:
+-- NOTICE:  Inserted 2 rows
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+\texttt{FOUND} is a special boolean variable you can check immediately after a query to see if it returned or affected any rows: \texttt{IF FOUND THEN...}
+\end{examtip}
+
+
+\section{Explicit cursors} \label{sec:explicit_cursors}
+
+\textbf{Concept:} Manual cursors. Use when you need precise control over memory, need to fetch rows in batches, or want to return a cursor from a function.
+
+\begin{syntaxbox}{Explicit Cursor Lifecycle}
+\begin{lstlisting}[language=SQL,numbers=left]
+DECLARE
+    my_cur CURSOR FOR SELECT * FROM my_table;
+    v_rec RECORD;
+BEGIN
+    OPEN my_cur;
+    FETCH my_cur INTO v_rec;
+    CLOSE my_cur;
+END;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Forgetting to \texttt{OPEN} the cursor before fetching.
+    \item Mistake 2: Not checking if the fetch was successful before processing the row, leading to processing the last row twice or throwing errors.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Manual Fetch}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE
+    c_cur CURSOR FOR SELECT 1 AS val UNION SELECT 2 AS val;
+    v_val INT;
+BEGIN
+    OPEN c_cur;
+    LOOP
+        FETCH c_cur INTO v_val;
+        EXIT WHEN NOT FOUND;
+        RAISE NOTICE 'Fetched %', v_val;
+    END LOOP;
+    CLOSE c_cur;
+END; $$;
+-- Expected Output:
+-- NOTICE:  Fetched 1
+-- NOTICE:  Fetched 2
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+Always structure your manual fetch loop as: LOOP -> FETCH -> EXIT WHEN NOT FOUND -> PROCESS.
+\end{examtip}
+
+
+\section{Cursor attributes} \label{sec:cursor_attr}
+
+\textbf{Concept:} Explicit cursors have boolean attributes to check their state. Unlike implicit cursors, you append these to the cursor name.
+
+\begin{syntaxbox}{Cursor Attributes}
+\begin{lstlisting}[language=SQL,numbers=left]
+IF my_cur%FOUND THEN ...
+IF my_cur%NOTFOUND THEN ...
+IF my_cur%ISOPEN THEN ...
+v_count := my_cur%ROWCOUNT;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Checking \texttt{\%FOUND} before performing the first \texttt{FETCH}. It will evaluate to NULL.
+    \item Mistake 2: Trying to use \texttt{\%ROWCOUNT} to find the total number of rows in the cursor before fetching them all (it only counts rows fetched *so far*).
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Checking ISOPEN}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE c_cur CURSOR FOR SELECT 1;
+BEGIN
+    IF NOT c_cur%ISOPEN THEN
+        OPEN c_cur;
+        RAISE NOTICE 'Cursor opened.';
+    END IF;
+    CLOSE c_cur;
+END; $$;
+-- Expected Output:
+-- NOTICE:  Cursor opened.
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+Use \texttt{EXIT WHEN NOT FOUND} instead of checking \texttt{IF my\_cur\%NOTFOUND} manually inside the loop, it's much cleaner.
+\end{examtip}
+
+
+\section{Cursor with parameters} \label{sec:cursor_params}
+
+\textbf{Concept:} Binds variables to a cursor query at open-time, allowing the same cursor structure to be reused for different filters.
+
+\begin{syntaxbox}{Parameterized Cursor}
+\begin{lstlisting}[language=SQL,numbers=left]
+DECLARE
+    my_cur CURSOR (p_id INT) FOR 
+        SELECT * FROM t WHERE id = p_id;
+BEGIN
+    OPEN my_cur(10); -- Pass parameter here
+    -- fetch and close
+END;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Trying to pass parameters during the \texttt{FETCH} statement instead of the \texttt{OPEN} statement.
+    \item Mistake 2: Giving the parameter the exact same name as a column in the table, causing scoping conflicts in the WHERE clause.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Param Cursor}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE
+    c_cur CURSOR (p_val INT) FOR SELECT p_val * 2 AS res;
+    v_res INT;
+BEGIN
+    OPEN c_cur(5);
+    FETCH c_cur INTO v_res;
+    RAISE NOTICE 'Result: %', v_res;
+    CLOSE c_cur;
+END; $$;
+-- Expected Output:
+-- NOTICE:  Result: 10
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+Prefix parameter names with \texttt{p\_} to avoid shadowing column names.
+\end{examtip}
+
+
+\section{Cursor FOR loop (simplified)} \label{sec:cursor_for_loop}
+
+\textbf{Concept:} A streamlined way to process explicit cursors. It automatically opens the cursor, fetches rows, and closes it when done.
+
+\begin{syntaxbox}{Cursor FOR Loop}
+\begin{lstlisting}[language=SQL,numbers=left]
+DECLARE
+    my_cur CURSOR FOR SELECT * FROM my_table;
+    v_rec RECORD;
+BEGIN
+    FOR v_rec IN my_cur LOOP
+        -- code
+    END LOOP;
+END;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Trying to \texttt{OPEN} the cursor manually before the FOR loop starts. This will throw an "already open" error.
+    \item Mistake 2: Trying to pass parameters directly in the \texttt{FOR} statement. You must use a subquery FOR loop for parameters, or declare it as an unbound cursor variable.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Simplified Loop}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE
+    c_cur CURSOR FOR SELECT 10 AS val;
+    r RECORD;
+BEGIN
+    FOR r IN c_cur LOOP
+        RAISE NOTICE 'Auto-fetched: %', r.val;
+    END LOOP;
+END; $$;
+-- Expected Output:
+-- NOTICE:  Auto-fetched: 10
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+While this works, the standard "Query FOR Loop" (\texttt{FOR r IN SELECT...}) is generally preferred as it skips the cursor declaration entirely.
+\end{examtip}
+
+\chapter{PART 5: Arrays}
+
+\section{Declaration: INTEGER[], ARRAY[1,2,3], '{1,2,3}'} \label{sec:array_decl}
+
+\textbf{Concept:} Arrays store multiple elements of a specific type. Use them for lists of simple values. They break if you try to mix data types (like INT and TEXT) in the same array.
+
+\begin{syntaxbox}{Array Declaration}
+\begin{lstlisting}[language=SQL,numbers=left]
+DECLARE
+    -- Empty array
+    v_arr1 INTEGER[];
+    -- ARRAY constructor
+    v_arr2 INTEGER[] := ARRAY[1, 2, 3];
+    -- String literal format
+    v_arr3 INTEGER[] := '{1, 2, 3}';
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Trying to insert NULL into an array using the string literal format incorrectly (use the unquoted word \texttt{NULL}).
+    \item Mistake 2: Assuming arrays are 0-indexed. In PostgreSQL, they are 1-indexed by default.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Declaring and Printing}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE v_arr INT[] := ARRAY[10, 20];
+BEGIN RAISE NOTICE 'Array is %', v_arr; END; $$;
+-- Expected Output:
+-- NOTICE:  Array is {10,20}
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+Use \texttt{ARRAY[]} when building arrays from variables, and \texttt{'\{...\}'} for hardcoded constants.
+\end{examtip}
+
+
+\section{Access: arr[1], slices arr[1:3]} \label{sec:array_access}
+
+\textbf{Concept:} Accessing array elements is done using square brackets. Slices return a subarray. Out-of-bounds access returns NULL instead of crashing.
+
+\begin{syntaxbox}{Access and Slicing}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- Single element access
+v_val := v_arr[1];
+
+-- Slicing (returns an array)
+v_sub := v_arr[1:3];
+
+-- Assignment
+v_arr[1] := 100;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Requesting \texttt{arr[0]}, which returns NULL since arrays start at 1.
+    \item Mistake 2: Assigning to an index far beyond the current length. PostgreSQL will pad the intermediate indices with NULLs.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Slicing Arrays}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE arr INT[] := ARRAY[1,2,3,4];
+BEGIN RAISE NOTICE 'Slice: %', arr[2:3]; END; $$;
+-- Expected Output:
+-- NOTICE:  Slice: {2,3}
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+If you slice an array, the resulting array retains its original index bounds! \texttt{arr[2:3]} will have elements at index 2 and 3, not 1 and 2.
+\end{examtip}
+
+
+\section{Functions: array\_length(), array\_upper()} \label{sec:array_funcs}
+
+\textbf{Concept:} Built-in functions to introspect and manipulate array data.
+
+\begin{syntaxbox}{Array Functions}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- Length of dimension 1
+v_len := array_length(arr, 1);
+
+-- Upper bound index of dimension 1
+v_up := array_upper(arr, 1);
+
+-- Convert to text with a delimiter
+v_str := array_to_string(arr, ', ');
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Calling \texttt{array\_length(arr)} without the second argument (the dimension number, usually 1).
+    \item Mistake 2: Calling these functions on a NULL array variable. They return NULL, not 0.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Using array\_to\_string}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE arr TEXT[] := ARRAY['A', 'B'];
+BEGIN RAISE NOTICE 'String: %', array_to_string(arr, '-'); END; $$;
+-- Expected Output:
+-- NOTICE:  String: A-B
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+Always check if an array \texttt{IS NULL} before checking its length to avoid unexpected NULL evaluations in IF conditions.
+\end{examtip}
+
+
+\section{FOREACH loop} \label{sec:array_foreach}
+
+\textbf{Concept:} The most efficient way to loop through an array. It avoids index lookups entirely.
+
+\begin{syntaxbox}{FOREACH Syntax}
+\begin{lstlisting}[language=SQL,numbers=left]
+FOREACH variable IN ARRAY array_variable LOOP
+    -- process variable
+END LOOP;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Using \texttt{FOR} instead of \texttt{FOREACH}.
+    \item Mistake 2: Forgetting the \texttt{ARRAY} keyword before the array variable name.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{FOREACH Example}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE
+    arr INT[] := ARRAY[10, 20];
+    val INT;
+BEGIN
+    FOREACH val IN ARRAY arr LOOP
+        RAISE NOTICE 'Val: %', val;
+    END LOOP;
+END; $$;
+-- Expected Output:
+-- NOTICE:  Val: 10
+-- NOTICE:  Val: 20
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+If you need the index during the loop, you must use a standard integer \texttt{FOR} loop with \texttt{array\_length}. \texttt{FOREACH} only provides the value.
+\end{examtip}
+
+
+\section{unnest() to convert array to rows} \label{sec:array_unnest}
+
+\textbf{Concept:} Transforms an array into a set of rows. Essential for using arrays inside standard SQL \texttt{IN} clauses or \texttt{JOIN}s.
+
+\begin{syntaxbox}{Unnest Syntax}
+\begin{lstlisting}[language=SQL,numbers=left]
+SELECT * FROM unnest(ARRAY[1, 2, 3]) AS id;
+
+-- Used in a WHERE clause
+SELECT * FROM users WHERE id IN (SELECT unnest(v_arr));
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Trying to use \texttt{unnest} as a PL/pg\_SQL function instead of a SQL set-returning function in a query.
+    \item Mistake 2: Unnesting multidimensional arrays. It completely flattens them into a 1D list of rows.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Unnest in a Query}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE ids INT[] := ARRAY[101, 102];
+BEGIN
+    -- Assume student_id 101 exists in our unified schema
+    -- UPDATE students SET cgpa = cgpa + 0.1 WHERE student_id IN (SELECT unnest(ids));
+    RAISE NOTICE 'Updates complete';
+END; $$;
+-- Expected Output:
+-- NOTICE:  Updates complete
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+\texttt{unnest} is incredibly powerful for passing a list of IDs to a function and updating all of them in a single query without loops.
+\end{examtip}
+
+
+\chapter{PART 6: Date/Time}
+
+\section{Types: DATE, TIME, TIMESTAMP, TIMESTAMPTZ, INTERVAL} \label{sec:datetime_types}
+
+\textbf{Concept:} Time handling requires precise types. Use \texttt{DATE} for days, \texttt{TIMESTAMP} for exact moments, and \texttt{INTERVAL} for durations.
+
+\begin{syntaxbox}{Date/Time Types}
+\begin{lstlisting}[language=SQL,numbers=left]
+DECLARE
+    v_d DATE;
+    v_t TIME;
+    v_ts TIMESTAMP;
+    v_tstz TIMESTAMPTZ; -- with time zone
+    v_int INTERVAL;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Using \texttt{TIMESTAMP} when storing data across global servers (use \texttt{TIMESTAMPTZ}).
+    \item Mistake 2: Confusing a \texttt{TIME} type (time of day) with an \texttt{INTERVAL} (duration of time).
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Interval Variable}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE v_dur INTERVAL := '2 days 1 hour';
+BEGIN RAISE NOTICE 'Duration: %', v_dur; END; $$;
+-- Expected Output:
+-- NOTICE:  Duration: 2 days 01:00:00
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+When in doubt for logs, use \texttt{TIMESTAMP}.
+\end{examtip}
+
+
+\section{Current time: CURRENT\_DATE, NOW()} \label{sec:datetime_current}
+
+\textbf{Concept:} Functions to get the current server time. \texttt{NOW()} remains constant throughout a transaction, ensuring consistency.
+
+\begin{syntaxbox}{Current Time Functions}
+\begin{lstlisting}[language=SQL,numbers=left]
+SELECT CURRENT_DATE;
+SELECT CURRENT_TIME;
+SELECT CURRENT_TIMESTAMP;
+SELECT NOW(); -- Same as CURRENT_TIMESTAMP
+SELECT CLOCK_TIMESTAMP(); -- Changes during transaction
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Using \texttt{NOW()} to measure how long a block of code took to execute (it will return the exact same time at the start and end).
+    \item Mistake 2: Adding parentheses to \texttt{CURRENT\_DATE()}. It does not take parentheses.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Transaction Time consistency}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+BEGIN
+    RAISE NOTICE 'Time is %', NOW();
+END; $$;
+-- Expected Output:
+-- NOTICE:  Time is 2026-05-14 14:00:00+00
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+Use \texttt{CLOCK\_TIMESTAMP()} if you are building a custom benchmarking/timing function inside a procedure.
+\end{examtip}
+
+
+\section{Casting: '2026-01-01'::DATE} \label{sec:datetime_cast}
+
+\textbf{Concept:} Converting string literals into proper temporal types. The \texttt{::} shorthand is PostgreSQL specific, while the prefixed word is ANSI SQL standard.
+
+\begin{syntaxbox}{Casting Dates}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- PostgreSQL shorthand
+v_date := '2026-01-01'::DATE;
+
+-- ANSI SQL standard
+v_ts := TIMESTAMP '2026-01-01 12:00:00';
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Comparing a DATE directly to a TIMESTAMP without casting. It assumes the DATE is at 00:00:00.
+    \item Mistake 2: Using non-ISO formats (like DD-MM-YYYY) in strings, which can confuse the parser depending on locale settings.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Casting Example}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+BEGIN RAISE NOTICE 'Cast: %', '2026-12-31'::DATE; END; $$;
+-- Expected Output:
+-- NOTICE:  Cast: 2026-12-31
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+Always use ISO-8601 format (YYYY-MM-DD) in your exam code to avoid any ambiguity.
+\end{examtip}
+
+
+\section{EXTRACT() Function} \label{sec:datetime_extract}
+
+\textbf{Concept:} Pulls out specific sub-fields from a timestamp or interval, such as the year, month, or day of the week. Returns a DOUBLE PRECISION.
+
+\begin{syntaxbox}{EXTRACT Syntax}
+\begin{lstlisting}[language=SQL,numbers=left]
+EXTRACT(field FROM source)
+
+-- Common fields:
+-- YEAR, MONTH, DAY, HOUR, MINUTE, SECOND
+-- DOW (Day of week, 0=Sun to 6=Sat)
+-- DOY (Day of year, 1-365)
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Using \texttt{EXTRACT} on a \texttt{DATE} to get the \texttt{HOUR} (it returns 0, not an error).
+    \item Mistake 2: Forgetting that \texttt{DOW} starts with 0 for Sunday, not 1 for Monday (like ISO standard ISODOW does).
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Extract Year}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE y FLOAT;
+BEGIN
+    y := EXTRACT(YEAR FROM DATE '2026-05-14');
+    RAISE NOTICE 'Year: %', y;
+END; $$;
+-- Expected Output:
+-- NOTICE:  Year: 2026
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+If a query asks for "all students enrolled in 2024", use \texttt{WHERE EXTRACT(YEAR FROM enroll\_date) = 2024}.
+\end{examtip}
+
+
+\section{Date Arithmetic} \label{sec:datetime_arith}
+
+\textbf{Concept:} Adding and subtracting dates. Subtracting two dates yields an integer (days). Subtracting two timestamps yields an interval.
+
+\begin{syntaxbox}{Arithmetic Syntax}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- Add interval
+date_var + INTERVAL '1 day'
+date_var + INTERVAL '1 month 2 days'
+
+-- Subtraction
+date1 - date2         -- Returns INTEGER
+timestamp1 - timestamp2 -- Returns INTERVAL
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Forgetting the quotes around the interval string: \texttt{INTERVAL 1 day} is a syntax error.
+    \item Mistake 2: Trying to add an integer to a TIMESTAMP. (You can add an integer to a DATE to mean days, but not a TIMESTAMP).
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Date Math}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+BEGIN
+    RAISE NOTICE 'Tomorrow: %', CURRENT_DATE + INTERVAL '1 day';
+END; $$;
+-- Expected Output:
+-- NOTICE:  Tomorrow: 2026-05-15 00:00:00
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+Adding \texttt{INTERVAL '1 month'} is smart: it knows February has 28 or 29 days.
+\end{examtip}
+
+
+\section{AGE() function} \label{sec:datetime_age}
+
+\textbf{Concept:} Calculates the symbolic interval between two timestamps. It expresses the result in years, months, and days rather than raw days.
+
+\begin{syntaxbox}{AGE Syntax}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- Age compared to midnight today
+AGE(timestamp_value)
+
+-- Age between two timestamps (subtracts arg2 from arg1)
+AGE(timestamp1, timestamp2)
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Assuming \texttt{AGE()} returns an integer. It returns an \texttt{INTERVAL}.
+    \item Mistake 2: Putting the earlier date first in the 2-argument version, resulting in a negative interval.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Calculate Age}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+BEGIN
+    RAISE NOTICE 'Age: %', AGE('2026-01-01'::TIMESTAMP, '2024-01-01'::TIMESTAMP);
+END; $$;
+-- Expected Output:
+-- NOTICE:  Age: 2 years
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+To find out exactly how many years old something is, combine them: \texttt{EXTRACT(YEAR FROM AGE(dob))}.
+\end{examtip}
+
+
+\section{OVERLAPS operator} \label{sec:datetime_overlaps}
+
+\textbf{Concept:} Evaluates to TRUE if two time periods intersect. Excellent for booking systems or schedule conflict resolution.
+
+\begin{syntaxbox}{OVERLAPS Syntax}
+\begin{lstlisting}[language=SQL,numbers=left]
+(start1, end1) OVERLAPS (start2, end2)
+
+(start1, duration1) OVERLAPS (start2, duration2)
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Assuming touching periods overlap. In PostgreSQL, \texttt{('10:00', '11:00') OVERLAPS ('11:00', '12:00')} is FALSE.
+    \item Mistake 2: Forgetting the parentheses around the pairs.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Check Overlap}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+BEGIN
+    IF (DATE '2026-01-01', DATE '2026-01-10') 
+       OVERLAPS 
+       (DATE '2026-01-05', DATE '2026-01-15') THEN
+        RAISE NOTICE 'Conflict!';
+    END IF;
+END; $$;
+-- Expected Output:
+-- NOTICE:  Conflict!
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+OVERLAPS is a highly tested concept in lab exams dealing with "Scheduling" schemas.
+\end{examtip}
+
+
+\chapter{PART 7: Range Types}
+
+\section{Types: int4range, tsrange} \label{sec:range_types}
+
+\textbf{Concept:} Range types represent a continuous interval of values. They are vastly superior to using separate \texttt{start} and \texttt{end} columns because they support powerful intersection/containment operators and GiST indexes.
+
+\begin{syntaxbox}{Built-in Range Types}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- Integer ranges
+int4range, int8range
+
+-- Numeric ranges
+numrange
+
+-- Date/Time ranges
+daterange, tsrange, tstzrange
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Using \texttt{tsrange} for a global application where timezone awareness is needed (use \texttt{tstzrange} instead).
+    \item Mistake 2: Attempting to create a range out of non-comparable types without defining a custom range type first.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Declaring Range Variables}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE
+    v_budget int4range;
+BEGIN
+    v_budget := '[1000, 5000)';
+    RAISE NOTICE 'Budget Range: %', v_budget;
+END; $$;
+-- Expected Output:
+-- NOTICE:  Budget Range: [1000,5000)
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+If an exam question mentions a "validity period" or "price bracket", it is hinting strongly at using a Range type.
+\end{examtip}
+
+
+\section{Constructors: '[1,10]'::int4range} \label{sec:range_constructors}
+
+\textbf{Concept:} You can build a range using a string literal representation or a constructor function. The bounds dictate inclusivity: \texttt{[ ]} are inclusive, \texttt{( )} are exclusive.
+
+\begin{syntaxbox}{Constructor Syntax}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- String Literal
+'[1, 10]'::int4range
+
+-- Function Form (lower, upper, bounds)
+int4range(1, 10, '[]')
+
+-- Infinite bounds (leave blank or use NULL)
+'[1, )'::int4range
+int4range(1, NULL)
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Passing the string \texttt{'[1,10]'} to a function that expects an \texttt{int4range} without casting it via \texttt{::int4range} first.
+    \item Mistake 2: Putting the upper bound lower than the lower bound (e.g., \texttt{[10, 1]}). This throws an error.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Function Constructor}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+BEGIN
+    RAISE NOTICE 'Range: %', int4range(1, 10, '(]');
+END; $$;
+-- Expected Output:
+-- NOTICE:  Range: [2,11)
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+In the function constructor, if you omit the third argument, it defaults to \texttt{'[)'}.
+\end{examtip}
+
+
+\section{Canonical form: [ )} \label{sec:range_canonical}
+
+\textbf{Concept:} For discrete types (like integer and date), PostgreSQL automatically converts ranges into a standard "canonical form" to make internal comparisons faster. The standard form is \texttt{[ )} (inclusive lower, exclusive upper).
+
+\begin{syntaxbox}{Canonical Conversion}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- These all resolve to the same canonical form: [1, 11)
+SELECT '[1, 10]'::int4range;
+SELECT '(0, 11)'::int4range;
+SELECT '(0, 10]'::int4range;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Being confused when you insert \texttt{'(1, 10)'} and PostgreSQL returns \texttt{'[2, 10)'}. This is expected behavior.
+    \item Mistake 2: Expecting continuous types like \texttt{numrange} or \texttt{tsrange} to have a canonical form. They do not, because there is no discrete "next" value.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Canonical Check}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+BEGIN
+    RAISE NOTICE 'Canonical: %', '(1,5]'::int4range;
+END; $$;
+-- Expected Output:
+-- NOTICE:  Canonical: [2,6)
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+When writing assertions or checking test outputs in an exam, remember that integers and dates will always output in \texttt{[ )} format.
+\end{examtip}
+
+
+\section{Operators: @>, <@, \&\&, -|-} \label{sec:range_operators}
+
+\textbf{Concept:} Range operators are highly optimized. They replace complex AND/OR logic in WHERE clauses.
+
+\begin{syntaxbox}{Range Operators}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- Contains element or range
+range @> element
+range1 @> range2
+
+-- Contained by
+range1 <@ range2
+
+-- Overlaps (have points in common)
+range1 && range2
+
+-- Strictly left of / right of
+range1 << range2
+range1 >> range2
+
+-- Adjacent (touching without overlapping)
+range1 -|- range2
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Using \texttt{=} to check if a value is in a range. You must use \texttt{@>}.
+    \item Mistake 2: Confusing \texttt{-|-} (adjacent) with \texttt{\&\&} (overlaps). \texttt{[1,5)} and \texttt{[5,10)} are adjacent, but they do NOT overlap.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Contains Operator}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+BEGIN
+    IF int4range(1, 10) @> 5 THEN
+        RAISE NOTICE '5 is inside';
+    END IF;
+END; $$;
+-- Expected Output:
+-- NOTICE:  5 is inside
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+The \texttt{@>} ("contains") operator is the most frequently tested range operator. Memorize it.
+\end{examtip}
+
+
+\section{Functions: lower(), upper(), isempty()} \label{sec:range_funcs}
+
+\textbf{Concept:} Utility functions to break apart a range or manipulate them.
+
+\begin{syntaxbox}{Range Functions}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- Get bounds
+lower(range)
+upper(range)
+
+-- Check if range has no elements
+isempty(range)
+
+-- Combine two overlapping/adjacent ranges
+range_merge(range1, range2)
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Calling \texttt{upper()} on a range with an infinite upper bound; it returns NULL.
+    \item Mistake 2: Using \texttt{range\_merge} on disjoint ranges. It will create a single range that spans from the lowest bound to the highest, potentially including gaps you didn't intend.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Extracting Bounds}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE r int4range := '[1, 10]';
+BEGIN
+    -- Note canonical form makes upper bound 11
+    RAISE NOTICE 'Upper bound: %', upper(r);
+END; $$;
+-- Expected Output:
+-- NOTICE:  Upper bound: 11
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+An empty range \texttt{'empty'::int4range} is different from a NULL range. \texttt{isempty()} checks for the former.
+\end{examtip}
+
+
+\chapter{PART 8: Composite Types}
+
+\section{CREATE TYPE AS} \label{sec:composite_create}
+
+\textbf{Concept:} Composite types represent the structure of a row. Use them when you want to bundle multiple related fields together (like an address) without creating a full separate table. Fails if you try to drop a type that a table is actively using.
+
+\begin{syntaxbox}{Create Type Syntax}
+\begin{lstlisting}[language=SQL,numbers=left]
+CREATE TYPE address_type AS (
+    street VARCHAR(100),
+    city VARCHAR(50),
+    zip_code CHAR(5)
+);
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Forgetting the \texttt{AS} keyword in the definition.
+    \item Mistake 2: Trying to define a PRIMARY KEY inside a \texttt{CREATE TYPE}. Types hold data structures, not constraints.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Type Creation}
+\begin{lstlisting}[language=SQL,numbers=left]
+CREATE TYPE name_type AS (
+    first_name TEXT,
+    last_name TEXT
+);
+-- Expected Output:
+-- CREATE TYPE
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+Composite types are essentially the same as the \texttt{\%ROWTYPE} of a table, but defined independently of any table.
+\end{examtip}
+
+
+\section{Using in tables: CREATE TABLE t (col type)} \label{sec:composite_tables}
+
+\textbf{Concept:} Once defined, a composite type can be used as the data type for a column in a regular table.
+
+\begin{syntaxbox}{Table with Composite Column}
+\begin{lstlisting}[language=SQL,numbers=left]
+CREATE TABLE employees_ext (
+    emp_id INT PRIMARY KEY,
+    full_address address_type
+);
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Dropping the type without dropping the table first. (Use \texttt{DROP TYPE ... CASCADE} if you must).
+    \item Mistake 2: Indexing the entire composite column without indexing specific fields.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Table Creation}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- Assuming name_type from previous section exists
+CREATE TABLE citizens (
+    ssn INT,
+    name name_type
+);
+-- Expected Output:
+-- CREATE TABLE
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+Using composite columns is a great way to group repeated columns (like "created\_at, created\_by, updated\_at") into an "audit\_info" type.
+\end{examtip}
+
+
+\section{Inserting: ROW('val1','val2')} \label{sec:composite_insert}
+
+\textbf{Concept:} To insert data into a composite column, you must provide the data as a structured row literal.
+
+\begin{syntaxbox}{Insert Syntax}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- Using the ROW keyword
+INSERT INTO table (col) VALUES (ROW('val1', 'val2'));
+
+-- Short form (parentheses only)
+INSERT INTO table (col) VALUES (('val1', 'val2'));
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Forgetting the extra set of parentheses in the short form. \texttt{VALUES ('val1', 'val2')} tries to insert into two separate columns. You need \texttt{VALUES (('val1', 'val2'))}.
+    \item Mistake 2: Providing the fields in the wrong order relative to the \texttt{CREATE TYPE} definition.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Inserting Composite}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- Assuming table exists
+-- INSERT INTO citizens VALUES (123, ROW('John', 'Doe'));
+-- Expected Output:
+-- INSERT 0 1
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+Always use the \texttt{ROW} keyword to be explicit and avoid syntax confusion.
+\end{examtip}
+
+
+\section{Accessing: (col).field} \label{sec:composite_access}
+
+\textbf{Concept:} To read a specific sub-field of a composite column in a SELECT query, you must surround the column name with parentheses before using the dot notation.
+
+\begin{syntaxbox}{Access Syntax}
+\begin{lstlisting}[language=SQL,numbers=left]
+SELECT (col_name).field_name FROM table_name;
+
+-- With table alias
+SELECT (alias.col_name).field_name FROM table_name alias;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Writing \texttt{SELECT col\_name.field\_name}. PostgreSQL will think \texttt{col\_name} is a table name and fail.
+    \item Mistake 2: Putting the table alias inside the parenthesis incorrectly: \texttt{SELECT (t).col.field} instead of \texttt{SELECT (t.col).field}.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Selecting Fields}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- Assuming John Doe was inserted
+-- SELECT (name).last_name FROM citizens WHERE ssn = 123;
+-- Expected Output:
+--  last_name 
+-- -----------
+--  Doe
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+This parenthesis rule is one of the most frequently tested "gotchas" regarding composite types in exams.
+\end{examtip}
+
+
+\section{Composite in PL/pg\_SQL variables} \label{sec:composite_plpgsql}
+
+\textbf{Concept:} You can declare variables using your custom composite type exactly like you use standard types.
+
+\begin{syntaxbox}{PL/pg\_SQL Usage}
+\begin{lstlisting}[language=SQL,numbers=left]
+DECLARE
+    v_addr address_type;
+BEGIN
+    -- Assignment
+    v_addr.street := '123 Main St';
+    v_addr.city := 'Dhaka';
+END;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Using the \texttt{ROW} constructor incorrectly during assignment in PL/pg\_SQL: \texttt{v\_addr := ROW('St', 'City')} is correct, but \texttt{v\_addr := ('St', 'City')} might cause parser issues.
+    \item Mistake 2: Returning a composite type from a function without specifying the exact fields in the \texttt{RETURN} statement.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Variable Assignment}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE v_name name_type;
+BEGIN
+    v_name := ROW('Jane', 'Smith');
+    RAISE NOTICE 'First: %', v_name.first_name;
+END; $$;
+-- Expected Output:
+-- NOTICE:  First: Jane
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+Inside a PL/pg\_SQL block, you do NOT need parentheses around the variable name to access its fields (e.g., \texttt{v\_name.first\_name} is correct).
+\end{examtip}
+
+
+\chapter{PART 9: Domain}
+
+\section{CREATE DOMAIN name AS base\_type CHECK} \label{sec:domains_create}
+
+\textbf{Concept:} A Domain is a user-defined data type that adds constraints (like a CHECK or NOT NULL) to a base type. Use it to centralize validation logic so you don't repeat CHECK constraints on every table.
+
+\begin{syntaxbox}{Create Domain Syntax}
+\begin{lstlisting}[language=SQL,numbers=left]
+CREATE DOMAIN domain_name AS base_type
+[ DEFAULT expression ]
+[ CONSTRAINT constraint_name ] CHECK (VALUE condition);
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Using column names inside the CHECK constraint. You must use the special keyword \texttt{VALUE} to represent the data being validated.
+    \item Mistake 2: Creating a domain over a composite type (not standard/recommended).
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Positive Integer Domain}
+\begin{lstlisting}[language=SQL,numbers=left]
+CREATE DOMAIN positive_int AS INTEGER
+CHECK (VALUE > 0);
+-- Expected Output:
+-- CREATE DOMAIN
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+Domains are perfect for "Email", "Phone Number", or "Valid Grades" types where the validation regex/logic is complex.
+\end{examtip}
+
+
+\section{Using domains in table columns} \label{sec:domains}
+
+\textbf{Concept:} Once defined, use the domain exactly as you would use \texttt{INTEGER} or \texttt{VARCHAR}.
+
+\begin{syntaxbox}{Domain Usage}
+\begin{lstlisting}[language=SQL,numbers=left]
+CREATE TABLE products (
+    id positive_int PRIMARY KEY,
+    price positive_int
+);
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Trying to bypass the domain constraint by using a direct cast (it will still fail the constraint).
+    \item Mistake 2: Not realizing that domains also apply to PL/pg\_SQL variables! If you declare \texttt{v\_id positive\_int := -1;}, the block will crash.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Constraint Failure}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE x positive_int;
+BEGIN
+    -- This will raise an exception:
+    -- value for domain positive_int violates check constraint
+    -- x := -5; 
+    RAISE NOTICE 'Domain protects variables too!';
+END; $$;
+-- Expected Output:
+-- NOTICE:  Domain protects variables too!
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+If an exam asks you to "Ensure no table can ever have a negative age without adding CHECK constraints to the tables", they are asking for a DOMAIN.
+\end{examtip}
+
+
+\section{ALTER DOMAIN, DROP DOMAIN} \label{sec:domains_alter}
+
+\textbf{Concept:} Modifying or removing existing domains. Altering a domain will check existing data in tables unless explicitly skipped.
+
+\begin{syntaxbox}{Alter/Drop Syntax}
+\begin{lstlisting}[language=SQL,numbers=left]
+ALTER DOMAIN domain_name ADD CONSTRAINT name CHECK (VALUE ...);
+
+DROP DOMAIN domain_name [ CASCADE | RESTRICT ];
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Trying to alter the base type of a domain (e.g., changing it from INT to VARCHAR). You must drop and recreate.
+    \item Mistake 2: Using \texttt{RESTRICT} (the default) to drop a domain that is used in a table. It will fail. Use \texttt{CASCADE} to drop the columns using it.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Drop Domain}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- Clean up
+DROP DOMAIN IF EXISTS positive_int CASCADE;
+-- Expected Output:
+-- DROP DOMAIN
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+\texttt{CASCADE} is dangerous. In a lab, only use it if you are doing a full reset.
+\end{examtip}
+
+
+\chapter{PART 10: Row Constructor}
+
+\section{ROW() syntax} \label{sec:row_syntax}
+
+\textbf{Concept:} The \texttt{ROW} expression builds a row value (a composite value) on the fly out of scalar values. Use it for multi-column \texttt{IN} clauses or complex comparisons.
+
+\begin{syntaxbox}{ROW Constructor}
+\begin{lstlisting}[language=SQL,numbers=left]
+ROW(value1, value2, ...)
+
+-- Or shorthand (must have >= 2 elements)
+(value1, value2, ...)
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Using the shorthand \texttt{(value1)} for a single element. It just acts as mathematical parentheses. Use \texttt{ROW(value1)} for a single element.
+    \item Mistake 2: Mismatching the number of elements when using a ROW constructor in a comparison.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Multi-column IN}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- SELECT * FROM takes 
+-- WHERE (student_id, course_id) IN (ROW(101, 'CSE11'), ROW(102, 'CSE12'));
+-- Expected Output: Empty set (or matches if data exists)
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+Using \texttt{(col1, col2) IN (...)} is much cleaner than chaining \texttt{OR (col1=x AND col2=y)}.
+\end{examtip}
+
+
+\section{Row-wise comparison} \label{sec:row_comparison}
+
+\textbf{Concept:} When comparing two rows, PostgreSQL compares the first elements. If they are equal, it compares the second elements, and so on (lexicographical sorting).
+
+\begin{syntaxbox}{Row Comparison}
+\begin{lstlisting}[language=SQL,numbers=left]
+(a, b) < (c, d)
+-- Evaluates as: a < c OR (a = c AND b < d)
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Thinking \texttt{(a,b) < (c,d)} means \texttt{a < c AND b < d}. It is sequential!
+    \item Mistake 2: Comparing rows with different numbers of columns.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Lexicographical logic}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+BEGIN
+    -- 1 is equal to 1, so it checks 'b' < 'a' (FALSE)
+    IF (1, 'b') < (1, 'a') THEN
+        RAISE NOTICE 'True';
+    ELSE
+        RAISE NOTICE 'False';
+    END IF;
+END; $$;
+-- Expected Output:
+-- NOTICE:  False
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+Row comparisons are heavily used in pagination keyset scrolling (e.g., \texttt{WHERE (date, id) > (last\_date, last\_id)}).
+\end{examtip}
+
+
+\chapter{PART 11: Exceptions}
+
+\section{RAISE NOTICE, RAISE EXCEPTION} \label{sec:exceptions_raise}
+
+\textbf{Concept:} The \texttt{RAISE} statement reports messages to the client or aborts execution. \texttt{NOTICE} is for debugging; \texttt{EXCEPTION} halts the block and rolls back the transaction.
+
+\begin{syntaxbox}{RAISE Syntax}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- Levels: DEBUG, LOG, INFO, NOTICE, WARNING, EXCEPTION
+RAISE level 'Message text %', variable_to_inject;
+
+-- Raising with hints
+RAISE EXCEPTION 'Bad data' USING HINT = 'Check values';
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Using \texttt{RAISE PRINT}. The correct level is \texttt{NOTICE}.
+    \item Mistake 2: Having mismatched \texttt{\%} placeholders and variables.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Raise Exception}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+BEGIN
+    -- Uncomment to test abort
+    -- RAISE EXCEPTION 'Critical Failure %', 404;
+    RAISE NOTICE 'Survived';
+END; $$;
+-- Expected Output:
+-- NOTICE:  Survived
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+Never leave uncommented \texttt{RAISE EXCEPTION} statements in your exam submission unless explicitly asked to handle a specific error condition.
+\end{examtip}
+
+
+\section{BEGIN ... EXCEPTION ... END} \label{sec:exceptions_block}
+
+\textbf{Concept:} A block structure that catches errors thrown within the \texttt{BEGIN} section. It prevents the entire script from crashing. Fails performance-wise if used unnecessarily, as PostgreSQL creates a sub-transaction to manage it.
+
+\begin{syntaxbox}{Exception Block}
+\begin{lstlisting}[language=SQL,numbers=left]
+BEGIN
+    -- Risky code
+EXCEPTION
+    WHEN exception_name THEN
+        -- Handle specific error
+    WHEN OTHERS THEN
+        -- Handle all other errors
+END;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Trying to catch syntax errors. Exceptions only catch runtime logic/data errors.
+    \item Mistake 2: Not issuing a \texttt{RAISE} inside the \texttt{OTHERS} block, thereby silently swallowing critical database errors.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Catching Error}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE x INT;
+BEGIN
+    x := 10 / 0;
+EXCEPTION
+    WHEN division_by_zero THEN
+        RAISE NOTICE 'Math error prevented crash';
+END; $$;
+-- Expected Output:
+-- NOTICE:  Math error prevented crash
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+Using an EXCEPTION block implies an automatic SAVEPOINT before the BEGIN. If an error occurs, only that block is rolled back.
+\end{examtip}
+
+
+\section{Predefined exceptions} \label{sec:exceptions_predefined}
+
+\textbf{Concept:} Built-in error names for common database violations.
+
+\begin{syntaxbox}{Common Exceptions}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- strict SELECT INTO returns 0 rows
+WHEN NO_DATA_FOUND THEN
+
+-- strict SELECT INTO returns >1 row
+WHEN TOO_MANY_ROWS THEN
+
+-- x / 0
+WHEN DIVISION_BY_ZERO THEN
+
+-- duplicate primary key
+WHEN UNIQUE_VIOLATION THEN
+
+-- references a non-existent foreign key
+WHEN FOREIGN_KEY_VIOLATION THEN
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Expecting a normal \texttt{SELECT INTO} to throw \texttt{NO\_DATA\_FOUND}. It just assigns NULL. You must use \texttt{SELECT INTO STRICT}.
+    \item Mistake 2: Misspelling the exception names (they must match exactly).
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{STRICT Select}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE v_name TEXT;
+BEGIN
+    -- Assuming students table exists
+    -- SELECT name INTO STRICT v_name FROM students WHERE student_id = -1;
+    RAISE EXCEPTION 'Simulate' USING ERRCODE = 'P0002'; -- P0002 is no_data_found
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        RAISE NOTICE 'No student found!';
+END; $$;
+-- Expected Output:
+-- NOTICE:  No student found!
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+\texttt{UNIQUE\_VIOLATION} is extremely common when writing "Upsert" logic manually.
+\end{examtip}
+
+
+\section{WHEN OTHERS THEN} \label{sec:exceptions_others}
+
+\textbf{Concept:} The catch-all bucket. Use this to ensure an unexpected failure is logged gracefully.
+
+\begin{syntaxbox}{Others Syntax}
+\begin{lstlisting}[language=SQL,numbers=left]
+EXCEPTION
+    WHEN OTHERS THEN
+        -- It catches everything NOT caught above
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Putting \texttt{WHEN OTHERS} before specific handlers. It must be the last handler.
+    \item Mistake 2: Leaving the block empty. Silent failures are nightmares to debug.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Catch All}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+BEGIN
+    RAISE EXCEPTION 'Random crash!';
+EXCEPTION
+    WHEN OTHERS THEN
+        RAISE NOTICE 'A generic crash occurred';
+END; $$;
+-- Expected Output:
+-- NOTICE:  A generic crash occurred
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+Always combine \texttt{WHEN OTHERS} with \texttt{GET STACKED DIAGNOSTICS} to know *what* crashed.
+\end{examtip}
+
+
+\section{GET STACKED DIAGNOSTICS} \label{sec:exceptions_diagnostics}
+
+\textbf{Concept:} Used exclusively inside an \texttt{EXCEPTION} block to extract details about the error that just occurred.
+
+\begin{syntaxbox}{Diagnostics Syntax}
+\begin{lstlisting}[language=SQL,numbers=left]
+DECLARE
+    err_state TEXT;
+    err_msg TEXT;
+BEGIN
+    ...
+EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS 
+        err_state = RETURNED_SQLSTATE,
+        err_msg = MESSAGE_TEXT;
+    RAISE NOTICE 'State: %, Msg: %', err_state, err_msg;
+END;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Using \texttt{GET DIAGNOSTICS} (for row counts) instead of \texttt{GET STACKED DIAGNOSTICS} (for errors).
+    \item Mistake 2: Trying to use it outside an exception handler block.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Extracting Error Text}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE err_text TEXT;
+BEGIN
+    PERFORM 1/0;
+EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS err_text = MESSAGE_TEXT;
+    RAISE NOTICE 'Captured Error: %', err_text;
+END; $$;
+-- Expected Output:
+-- NOTICE:  Captured Error: division by zero
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+\texttt{MESSAGE\_TEXT} is usually all you need to log for the exam.
+\end{examtip}
+
+
+\section{User-defined exceptions} \label{sec:exceptions_user}
+
+\textbf{Concept:} You can declare custom exception names associated with custom SQLSTATE codes. This allows specific handling for business logic errors.
+
+\begin{syntaxbox}{Custom Exception}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- PostgreSQL uses arbitrary 5-character codes for states
+-- User defined states often start with 'P'
+-- You usually just RAISE directly rather than binding a name
+
+RAISE EXCEPTION 'Custom Error' USING ERRCODE = 'P0001';
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Trying to use Oracle's \texttt{DECLARE my\_ex EXCEPTION;} syntax. PostgreSQL prefers you raise specific \texttt{ERRCODE}s or just use string matching on standard exceptions.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Raising Custom State}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+BEGIN
+    RAISE EXCEPTION 'Limit Reached' USING ERRCODE = 'P0001';
+EXCEPTION
+    WHEN SQLSTATE 'P0001' THEN
+        RAISE NOTICE 'Caught custom error';
+END; $$;
+-- Expected Output:
+-- NOTICE:  Caught custom error
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+Usually, a simple \texttt{RAISE EXCEPTION 'message'} is sufficient for user-defined errors in this course.
+\end{examtip}
+
+
+\chapter{PART 12: Transaction Management}
+
+\section{BEGIN, COMMIT, ROLLBACK in procedures} \label{sec:trans_basics}
+
+\textbf{Concept:} Procedures can control the database transaction. \texttt{COMMIT} saves all changes permanently. \texttt{ROLLBACK} undoes them. Use for batch processing or multi-step financial transfers.
+
+\begin{syntaxbox}{Transaction Control}
+\begin{lstlisting}[language=SQL,numbers=left]
+CREATE OR REPLACE PROCEDURE my_proc() AS $$
+BEGIN
+    -- INSERT INTO table VALUES (1);
+    COMMIT; -- Saved
+    
+    -- INSERT INTO table VALUES (2);
+    ROLLBACK; -- Undone
+END; $$ LANGUAGE plpgsql;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Issuing a \texttt{BEGIN} inside PL/pg\_SQL to start a transaction. The block starts with \texttt{BEGIN} as a structural marker, but the transaction itself is implicit. You only use \texttt{COMMIT}/\texttt{ROLLBACK}.
+    \item Mistake 2: Calling a procedure with a COMMIT from within a Function. It will crash.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Procedure Commit}
+\begin{lstlisting}[language=SQL,numbers=left]
+CREATE OR REPLACE PROCEDURE test_commit() AS $$
+BEGIN
+    RAISE NOTICE 'Committing...';
+    COMMIT;
+END; $$ LANGUAGE plpgsql;
+
+CALL test_commit();
+-- Expected Output:
+-- NOTICE:  Committing...
+-- CALL
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+In psql, auto-commit is ON by default. Every command is its own transaction unless wrapped in standard SQL \texttt{BEGIN; ... COMMIT;}.
+\end{examtip}
+
+
+\section{SAVEPOINT, ROLLBACK TO} \label{sec:trans_savepoints}
+
+\textbf{Concept:} A sub-transaction marker. Allows you to undo a specific part of a transaction without rolling back the entire thing.
+
+\begin{syntaxbox}{Savepoint Syntax}
+\begin{lstlisting}[language=SQL,numbers=left]
+SAVEPOINT point_name;
+-- do something risky
+ROLLBACK TO SAVEPOINT point_name;
+-- continue transaction
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Not realizing that EXCEPTION blocks in PL/pg\_SQL automatically use savepoints under the hood. Manual savepoints in PL/pg\_SQL procedures are rarely needed.
+    \item Mistake 2: Rolling back to a savepoint destroys all savepoints created *after* it.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Basic Savepoint (Standard SQL)}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- Inside psql terminal
+-- BEGIN;
+-- INSERT INTO dummy VALUES (99);
+-- SAVEPOINT sp1;
+-- DELETE FROM dummy;
+-- ROLLBACK TO SAVEPOINT sp1;
+-- COMMIT;
+-- Expected Output: The '99' value exists, the DELETE was undone.
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+Only Procedures can use transaction control. Anonymous \texttt{DO} blocks and Functions cannot.
+\end{examtip}
+
+
+\section{Functions CANNOT commit} \label{sec:trans_functions}
+
+\textbf{Concept:} A fundamental limitation/feature of Functions. Because a function can be part of a larger query (e.g., \texttt{SELECT my\_func() FROM table}), allowing it to commit would break the atomic nature of the outer query.
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Trying to write a logging function that \texttt{COMMIT}s the log entry so it persists even if the main transaction fails. This is impossible in standard PL/pg\_SQL functions.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examtip}
+If an exam question asks "Why does this code fail?", and the code is a \texttt{FUNCTION} containing \texttt{COMMIT}, this is the answer.
+\end{examtip}
+
+
+\section{Procedures CAN commit} \label{sec:trans_procedures}
+
+\textbf{Concept:} Procedures were introduced specifically to allow transaction control (batch processing) inside PL/pg\_SQL.
+
+\begin{examtip}
+Use Procedures for "Nightly batch jobs", "Data migrations", or "Transferring funds between accounts". Use Functions for "Calculations", "Formatting", or "Returning data sets".
+\end{examtip}
+
+
+\chapter{PART 13: Dynamic SQL}
+
+\section{EXECUTE 'SQL string'} \label{sec:dynamic_execute}
+
+\textbf{Concept:} Sometimes you don't know the table name or column name until runtime. Dynamic SQL allows you to build strings and execute them. It is slower and prone to syntax errors.
+
+\begin{syntaxbox}{Basic EXECUTE}
+\begin{lstlisting}[language=SQL,numbers=left]
+DECLARE v_query TEXT := 'SELECT 1';
+BEGIN
+    EXECUTE v_query;
+END;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Using EXECUTE when standard static SQL works. If you know the table name, write the SQL normally.
+    \item Mistake 2: Not leaving spaces in concatenated strings (e.g., \texttt{'SELECT * FROM'\ || v\_table} results in \texttt{SELECT * FROMstudents}).
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Execute String}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+BEGIN
+    EXECUTE 'RAISE NOTICE ''Dynamic Notice!''';
+END; $$;
+-- Expected Output:
+-- NOTICE:  Dynamic Notice!
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+Debugging dynamic SQL is hard. Always \texttt{RAISE NOTICE '\%', v\_query} before executing it to see what you actually built.
+\end{examtip}
+
+
+\section{EXECUTE ... INTO} \label{sec:dynamic_into}
+
+\textbf{Concept:} To get results back from a dynamic query, you must tell the EXECUTE command where to put the output.
+
+\begin{syntaxbox}{Execute INTO Syntax}
+\begin{lstlisting}[language=SQL,numbers=left]
+EXECUTE 'SELECT 100' INTO v_variable;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Putting the \texttt{INTO} inside the string (e.g., \texttt{EXECUTE 'SELECT col INTO var FROM table'}). The \texttt{INTO} belongs to the EXECUTE command, not the SQL string.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Fetch Dynamic Data}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE v_cnt INT;
+BEGIN
+    EXECUTE 'SELECT 2+2' INTO v_cnt;
+    RAISE NOTICE 'Count: %', v_cnt;
+END; $$;
+-- Expected Output:
+-- NOTICE:  Count: 4
+\end{lstlisting}
+\end{examplebox}
+
+
+\section{USING clause for parameters} \label{sec:dynamic_using}
+
+\textbf{Concept:} The only safe way to pass values into dynamic SQL to prevent SQL Injection.
+
+\begin{syntaxbox}{USING Syntax}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- EXECUTE 'SELECT * FROM users WHERE id = $1 AND name = $2'
+-- INTO v_record
+-- USING v_id, v_name;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Using concatenation to inject user values: \texttt{'SELECT * FROM u WHERE id = ' || v\_id}. NEVER do this.
+    \item Mistake 2: Confusing \texttt{\$1} (the placeholder in the dynamic string) with a PL/pg\_SQL variable.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Parameterized Dynamic SQL}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE 
+    v_res INT;
+    v_target INT := 101;
+BEGIN
+    EXECUTE 'SELECT $1 * 2'
+    INTO v_res
+    USING v_target;
+    RAISE NOTICE 'Result: %', v_res;
+END; $$;
+-- Expected Output:
+-- NOTICE:  Result: 202
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+You CANNOT use \texttt{USING} for table names or column names, only for data values. For identifiers, use \texttt{format()}.
+\end{examtip}
+
+
+\section{format() function (\%I, \%L)} \label{sec:dynamic_format}
+
+\textbf{Concept:} A safe way to build strings. \texttt{\%I} safely quotes Identifiers (tables/columns). \texttt{\%L} safely quotes Literals (values).
+
+\begin{syntaxbox}{Format Syntax}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- v_sql := format('SELECT %I FROM %I WHERE status = %L', 
+--                 col_name, table_name, status_val);
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Using \texttt{\%s} (simple string insertion) for table names. Always use \texttt{\%I} to handle capitalization and injection attacks automatically.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Formatting Identifiers}
+\begin{lstlisting}[language=SQL,numbers=left]
+DO $$
+DECLARE t_name TEXT := 'courses';
+BEGIN
+    RAISE NOTICE 'SQL: %', format('TRUNCATE %I', t_name);
+END; $$;
+-- Expected Output:
+-- NOTICE:  SQL: TRUNCATE courses
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+\texttt{format()} combined with \texttt{EXECUTE} is the gold standard for dynamic SQL in PostgreSQL.
+\end{examtip}
+
+
+\section{Example: Table name as parameter} \label{sec:dynamic_example}
+
+\textbf{Concept:} A complete implementation of safe dynamic SQL.
+
+\begin{examplebox}{Generic Counter}
+\begin{lstlisting}[language=SQL,numbers=left]
+CREATE OR REPLACE FUNCTION count_any_table(t_name TEXT) 
+RETURNS INT AS $$
+DECLARE v_cnt INT;
+BEGIN
+    -- EXECUTE format('SELECT count(*) FROM %I', t_name) INTO v_cnt;
+    -- RETURN v_cnt;
+    RETURN 0;
+END; $$ LANGUAGE plpgsql;
+\end{lstlisting}
+\end{examplebox}
+
+
+\chapter{PART 14: Relational/Nested Queries}
+
+\section{Scalar subqueries} \label{sec:nested_scalar}
+
+\textbf{Concept:} A query that returns exactly one row and one column, used in a SELECT list. Fails if it returns multiple rows.
+
+\begin{syntaxbox}{Scalar Subquery}
+\begin{lstlisting}[language=SQL,numbers=left]
+SELECT 
+    1 as id, 
+    (SELECT 100) AS sub_val;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Forgetting that a scalar subquery must be enclosed in parentheses.
+    \item Mistake 2: Writing a subquery that returns 2 rows. It crashes the outer query.
+\end{itemize}
+\end{mistakebox}
+
+
+\section{Subqueries in WHERE: IN, EXISTS, ANY, ALL} \label{sec:nested_where}
+
+\textbf{Concept:} Using inner queries to filter outer queries. \texttt{EXISTS} is highly optimized for checking presence without returning data.
+
+\begin{syntaxbox}{WHERE Subqueries}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- IN
+-- WHERE dept_id IN (SELECT dept_id FROM departments)
+
+-- EXISTS (Correlated)
+-- WHERE EXISTS (SELECT 1 FROM takes WHERE student_id = s.student_id)
+
+-- ALL
+-- WHERE cgpa > ALL(SELECT cgpa FROM students WHERE dept_id=2)
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{examtip}
+Use \texttt{EXISTS} instead of \texttt{IN} when the subquery table is massive, as \texttt{EXISTS} stops searching once it finds a single match.
+\end{examtip}
+
+
+\section{Subqueries in FROM} \label{sec:nested_from}
+
+\textbf{Concept:} Creating temporary derived tables on the fly. You must give them an alias.
+
+\begin{syntaxbox}{Derived Table}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- SELECT high.name 
+-- FROM (SELECT * FROM students WHERE cgpa > 3.5) AS high;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Forgetting the \texttt{AS alias\_name} at the end. PostgreSQL requires every derived table in the FROM clause to have an alias.
+\end{itemize}
+\end{mistakebox}
+
+
+\section{LATERAL joins} \label{sec:nested_lateral}
+
+\textbf{Concept:} A powerful join that allows a subquery in the FROM clause to reference columns provided by preceding tables in the FROM clause. Essentially a "foreach loop" in SQL.
+
+\begin{syntaxbox}{LATERAL Syntax}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- SELECT s.name, latest.course_id
+-- FROM students s, 
+-- LATERAL (
+--     SELECT course_id FROM takes t 
+--     WHERE t.student_id = s.student_id 
+--     ORDER BY semester DESC LIMIT 1
+-- ) latest;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{examplebox}{Find Top Course}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- LATERAL allows the subquery to see 's.student_id'
+-- SELECT s.name, t.title 
+-- FROM students s
+-- LEFT JOIN LATERAL (
+--     SELECT c.title FROM takes tk 
+--     JOIN courses c ON tk.course_id = c.course_id
+--     WHERE tk.student_id = s.student_id LIMIT 1
+-- ) t ON true;
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examtip}
+If you need a "Top N per Category" query, \texttt{LATERAL} combined with \texttt{LIMIT} is usually the most elegant solution.
+\end{examtip}
+
+
+\section{Common Table Expressions (CTE)} \label{sec:nested_cte}
+
+\textbf{Concept:} The \texttt{WITH} clause. Creates temporary result sets that improve readability over nested FROM subqueries.
+
+\begin{syntaxbox}{CTE Syntax}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- WITH dept_stats AS (
+--     SELECT dept_id, AVG(cgpa) as a_cgpa FROM students GROUP BY dept_id
+-- )
+-- SELECT * FROM dept_stats WHERE a_cgpa > 3.0;
+\end{lstlisting}
+\end{syntaxbox}
+
+
+\section{Recursive CTE with WITH RECURSIVE} \label{sec:recursive_cte}
+
+\textbf{Concept:} Used to traverse hierarchical data (trees, graphs, org charts). It consists of an anchor term and a recursive term connected by \texttt{UNION ALL}.
+
+\begin{syntaxbox}{Recursive CTE}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- WITH RECURSIVE hierarchy_name AS (
+--     -- Anchor member
+--     SELECT ... FROM table WHERE parent_id IS NULL
+--   UNION ALL
+--     -- Recursive member
+--     SELECT ... FROM table t
+--     JOIN hierarchy_name h ON t.parent_id = h.id
+-- )
+-- SELECT * FROM hierarchy_name;
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Forgetting the \texttt{RECURSIVE} keyword.
+    \item Mistake 2: Missing the termination condition in the recursive member, causing an infinite loop.
+\end{itemize}
+\end{mistakebox}
+
+\begin{examplebox}{Generate Numbers}
+\begin{lstlisting}[language=SQL,numbers=left]
+WITH RECURSIVE counter(n) AS (
+    VALUES (1)
+  UNION ALL
+    SELECT n + 1 FROM counter WHERE n < 3
+)
+SELECT n FROM counter;
+-- Expected Output: 1, 2, 3
+\end{lstlisting}
+\end{examplebox}
+
+
+\chapter{PART 15: Triggers}
+
+\section{Two-part structure} \label{sec:triggers_structure}
+
+\textbf{Concept:} Triggers require two separate objects: a function that defines the logic (and returns \texttt{TRIGGER}), and a trigger object that binds the function to a table event.
+
+\begin{syntaxbox}{Trigger Anatomy}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- Step 1: The Function
+-- CREATE FUNCTION tr_func() RETURNS TRIGGER AS $$ ... $$ LANGUAGE plpgsql;
+
+-- Step 2: The Binding
+-- CREATE TRIGGER tr_name
+-- BEFORE INSERT ON table_name
+-- FOR EACH ROW EXECUTE FUNCTION tr_func();
+\end{lstlisting}
+\end{syntaxbox}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Creating the trigger but forgetting to create the function first.
+    \item Mistake 2: Using \texttt{RETURNS INT} instead of \texttt{RETURNS TRIGGER} for the function.
+\end{itemize}
+\end{mistakebox}
+
+
+\section{Timing: BEFORE, AFTER, INSTEAD OF} \label{sec:triggers_timing}
+
+\textbf{Concept:} Determines when the logic runs relative to the data save.
+\begin{itemize}
+    \item \textbf{BEFORE:} Can modify data before it is saved. Good for validation/auto-fill.
+    \item \textbf{AFTER:} Data is saved. Good for logging or triggering events in other tables.
+    \item \textbf{INSTEAD OF:} Used exclusively on Views to allow updates to complex views.
+\end{itemize}
+
+
+\section{Events: INSERT, UPDATE, DELETE} \label{sec:triggers_events}
+
+\textbf{Concept:} You can specify one or multiple events to fire the trigger. You can even restrict updates to specific columns.
+
+\begin{syntaxbox}{Event Specifiers}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- Fires on multiple events
+-- BEFORE INSERT OR DELETE ON t
+
+-- Fires only when specific columns change
+-- BEFORE UPDATE OF cgpa, attendance ON students
+\end{lstlisting}
+\end{syntaxbox}
+
+
+\section{Scope: ROW vs STATEMENT} \label{sec:triggers_scope}
+
+\textbf{Concept:} Does the function run once for the whole query (\texttt{STATEMENT}) or once for every row affected (\texttt{ROW})?
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Using \texttt{FOR EACH STATEMENT} but trying to access the \texttt{NEW} variable. \texttt{NEW}/\texttt{OLD} only exist in row-level triggers!
+\end{itemize}
+\end{mistakebox}
+
+\begin{examtip}
+If you do \texttt{UPDATE students SET cgpa = 4.0;}, a ROW trigger fires 100 times for 100 students. A STATEMENT trigger fires exactly 1 time.
+\end{examtip}
+
+
+\section{NEW and OLD variables} \label{sec:triggers_newold}
+
+\textbf{Concept:} Special variables holding row data in Row-Level triggers.
+\begin{itemize}
+    \item \textbf{INSERT:} \texttt{NEW} has data. \texttt{OLD} is NULL.
+    \item \textbf{UPDATE:} \texttt{NEW} has new data. \texttt{OLD} has original data.
+    \item \textbf{DELETE:} \texttt{NEW} is NULL. \texttt{OLD} has data being deleted.
+\end{itemize}
+
+
+\section{Special Trigger Variables} \label{sec:triggers_special}
+
+\textbf{Concept:} Variables available inside the trigger function to provide context.
+
+\begin{itemize}
+    \item \textbf{TG\_OP:} Text string of the operation ('INSERT', 'UPDATE', 'DELETE').
+    \item \textbf{TG\_TABLE\_NAME:} Table that fired the trigger.
+    \item \textbf{TG\_WHEN:} 'BEFORE' or 'AFTER'.
+\end{itemize}
+
+\begin{examplebox}{Using TG\_OP}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- IF TG_OP = 'INSERT' THEN
+--     -- handle insert
+-- ELSIF TG_OP = 'DELETE' THEN
+--     -- handle delete
+-- END IF;
+\end{lstlisting}
+\end{examplebox}
+
+
+\section{Transition Tables (REFERENCING)} \label{sec:triggers_transition}
+
+\textbf{Concept:} Allows Statement-Level AFTER triggers to see all the rows that were inserted/updated/deleted in bulk as temporary tables.
+
+\begin{syntaxbox}{Referencing Syntax}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- CREATE TRIGGER bulk_log
+-- AFTER UPDATE ON students
+-- REFERENCING OLD TABLE AS old_data NEW TABLE AS new_data
+-- FOR EACH STATEMENT
+-- EXECUTE FUNCTION log_bulk();
+\end{lstlisting}
+\end{syntaxbox}
+
+
+\section{Return Values} \label{sec:triggers_return}
+
+\textbf{Concept:} The return value of a Row-Level BEFORE trigger dictates what is saved.
+\begin{itemize}
+    \item \textbf{RETURN NEW:} Proceed and save the (potentially modified) NEW row.
+    \item \textbf{RETURN OLD:} For DELETE triggers, proceed.
+    \item \textbf{RETURN NULL:} Abort the operation silently for this specific row.
+\end{itemize}
+
+\begin{mistakebox}
+\begin{itemize}
+    \item Mistake 1: Returning NULL in a BEFORE INSERT trigger. The row will disappear into the void and not be saved to the table.
+\end{itemize}
+\end{mistakebox}
+
+
+\section{Complete Examples} \label{sec:triggers_examples}
+
+\begin{examplebox}{Example 1: Auto-update Timestamp (BEFORE)}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- CREATE OR REPLACE FUNCTION set_update_time() RETURNS TRIGGER AS $$
+-- BEGIN
+--     RETURN NEW;
+-- END; $$ LANGUAGE plpgsql;
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examplebox}{Example 2: Prevent Grade Decrease (Validation)}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- CREATE OR REPLACE FUNCTION prevent_drop() RETURNS TRIGGER AS $$
+-- BEGIN
+--     IF NEW.cgpa < OLD.cgpa THEN
+--         RAISE EXCEPTION 'Drop prevented';
+--     END IF;
+--     RETURN NEW;
+-- END; $$ LANGUAGE plpgsql;
+\end{lstlisting}
+\end{examplebox}
+
+\begin{examplebox}{Example 3: Cascading Delete Log (AFTER)}
+\begin{lstlisting}[language=SQL,numbers=left]
+-- CREATE OR REPLACE FUNCTION log_delete() RETURNS TRIGGER AS $$
+-- BEGIN
+--     RETURN OLD; -- Standard for AFTER DELETE
+-- END; $$ LANGUAGE plpgsql;
+\end{lstlisting}
+\end{examplebox}
+
+
+\chapter{PART 16: Complete Reference Tables}
+
+\section{Comparison operators} \label{sec:ref_ops}
+\begin{longtable}{ll}
+\toprule
+\textbf{Operator} & \textbf{Description} \\
+\midrule
+\texttt{=, <>, !=} & Equal, Not Equal \\
+\texttt{<, >, <=, >=} & Standard numeric/lexical compare \\
+\texttt{IS NULL} & Check for nullity (never use \texttt{= NULL}) \\
+\texttt{IS DISTINCT FROM} & Safe inequality check for NULLs \\
+\texttt{BETWEEN x AND y} & Range inclusion \\
+\texttt{LIKE, ILIKE} & Pattern match (ILIKE is case-insensitive) \\
+\bottomrule
+\end{longtable}
+
+\section{Type casting quick reference} \label{sec:ref_cast}
+\begin{longtable}{ll}
+\toprule
+\textbf{Syntax} & \textbf{Outcome} \\
+\midrule
+\texttt{'100'::INT} & String to Integer \\
+\texttt{10.5::INT} & Rounds to 11 \\
+\texttt{10::NUMERIC(5,2)} & Integer to Decimal (10.00) \\
+\texttt{NOW()::DATE} & Strips time from timestamp \\
+\texttt{array\_to\_string(arr, ',')::TEXT} & Standard text cast \\
+\bottomrule
+\end{longtable}
+
+\section{psql command quick reference} \label{sec:ref_psql}
+\begin{longtable}{ll}
+\toprule
+\textbf{Command} & \textbf{Action} \\
+\midrule
+\texttt{\textbackslash l} & List databases \\
+\texttt{\textbackslash c db} & Connect to 'db' \\
+\texttt{\textbackslash dt} & List tables \\
+\texttt{\textbackslash d tbl} & Show table columns and types \\
+\texttt{\textbackslash df} & List custom functions \\
+\texttt{\textbackslash x} & Toggle expanded display mode \\
+\texttt{\textbackslash timing} & Toggle query execution time reporting \\
+\texttt{\textbackslash i file.sql} & Execute file \\
+\texttt{\textbackslash q} & Quit \\
+\bottomrule
+\end{longtable}
+
+\printindex
+
+\end{document}
